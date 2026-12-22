@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Thi Trắc Nghiệm Online (Nhiều Lựa Chọn & Đúng/Sai)</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+        .header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        select, input[type="file"], input[type="number"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #fff;
+        }
+        .time-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 200px;
+        }
+        .time-control button {
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .time-control button:hover {
+            background: #e2e8f0;
+        }
+        .time-control input {
+            text-align: center;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .checkbox-group input {
+            width: 18px;
+            height: 18px;
+        }
+        .btn {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn:hover {
+            background: var(--primary-hover);
+        }
+        .btn-success {
+            background: var(--success);
+        }
+        .btn-success:hover {
+            background: #15803d;
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+        .btn-outline:hover {
+            background: #eff6ff;
+        }
+        .status-bar {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            background: #1e293b;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .timer {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #fbbf24;
+        }
+        .question-card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid #e2e8f0;
+        }
+        .q-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .q-tag {
+            background: #e0e7ff;
+            color: #3730a3;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .q-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 14px;
+        }
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+        .option-item:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+        .option-item input {
+            margin-top: 4px;
+        }
+        .tf-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            gap: 12px;
+        }
+        .tf-text {
+            flex: 1;
+        }
+        .tf-choices {
+            display: flex;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .tf-choices label {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+        }
+        .correct-ans {
+            background-color: #dcfce7 !important;
+            border-color: #16a34a !important;
+            color: #14532d;
+        }
+        .wrong-ans {
+            background-color: #fee2e2 !important;
+            border-color: #dc2626 !important;
+            color: #7f1d1d;
+        }
+        .result-banner {
+            text-align: center;
+            background: #ecfdf5;
+            border: 2px solid #10b981;
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+        }
+        .score-big {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #059669;
+            margin: 8px 0;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .info-pill {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="badge">✨ HỆ THỐNG ÔN TẬP TRỰC TUYẾN</div>
+        <h1>BÀI KIỂM TRA TRẮC NGHIỆM ONLINE</h1>
+        <p>Ngân hàng câu hỏi Lịch sử tích hợp sẵn (Hỗ trợ Phần I: Nhiều lựa chọn & Phần II: Đúng/Sai)</p>
+    </div>
+
+    <!-- Setup Screen -->
+    <div id="setupScreen" class="card">
+        <div class="info-pill">
+            Tổng số câu hỏi hiện có trong bộ đề: <strong id="totalCount">0</strong> câu.
+        </div>
+
+        <div class="form-group">
+            <label for="csvFile">Nạp thêm / Thay thế dữ liệu câu hỏi (.CSV) (Tùy chọn):</label>
+            <input type="file" id="csvFile" accept=".csv">
+        </div>
+
+        <div class="form-group">
+            <label for="topicSelect">Chọn chủ đề / bài học:</label>
+            <select id="topicSelect">
+                <option value="ALL">Tất cả các bài (Toàn bộ ngân hàng đề)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Thời gian làm bài (phút):</label>
+            <div class="time-control">
+                <button type="button" onclick="adjustTime(-5)">−</button>
+                <input type="number" id="timeInput" value="45" min="1" max="180">
+                <button type="button" onclick="adjustTime(5)">+</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="checkbox-group">
+                <input type="checkbox" id="shuffleCheck" checked>
+                Xáo trộn thứ tự câu hỏi
+            </label>
+        </div>
+
+        <button type="button" class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen" class="hidden">
+        <div class="status-bar">
+            <div>Đã làm: <strong id="answeredCount">0</strong> / <strong id="quizTotalCount">0</strong> câu</div>
+            <div class="timer" id="timerDisplay">45:00</div>
+        </div>
+
+        <div id="resultBanner" class="result-banner hidden">
+            <h2>Hoàn thành bài kiểm tra!</h2>
+            <div class="score-big"><span id="scoreDisplay">0.0</span> ĐIỂM SỐ</div>
+            <p id="detailStats"></p>
+            <div style="margin-top: 16px;">
+                <button type="button" class="btn btn-outline" onclick="resetToSetup()">Làm lại bài mới</button>
+            </div>
+        </div>
+
+        <div id="questionsContainer"></div>
+
+        <div id="submitArea" style="text-align: center; margin: 24px 0;">
+            <button type="button" class="btn btn-success" onclick="submitQuiz()">Nộp bài & Xem điểm</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let questionBank = [
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 1: Một trong những nhà tư tưởng của “Triết học Ánh sáng” ở Pháp thế kỷ XVIII là",
+    "options": [
+      "Mông-te-xki-ơ.",
+      "Lu-i XVI.",
+      "Sác-lơ I.",
+      "To-mat Mo-rơ."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 2: Một trong những nhà tư tưởng của “Triết học Ánh sáng” ở Pháp thế kỷ XVIII là",
+    "options": [
+      "Rut-xô.",
+      "Ph.Ăng-ghen.",
+      "Lê-Nin.",
+      "Rô-be-xpi-e."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 3: Một trong những nhà tư tưởng của “Triết học Ánh sáng” ở Pháp thế kỷ XVIII là",
+    "options": [
+      "Vôn-te.",
+      "Mô-da.",
+      "Sác-lơ I.",
+      "Bet-tô-ven."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 4: Ở 13 thuộc địa Anh ở Bắc Mỹ, chính sách khai thác thuộc địa của thực dân Anh đã gây ra mâu thuẫn ngày càng gay gắt giữa",
+    "options": [
+      "các tầng lớp nhân dân thuộc địa với chế độ thực dân.",
+      "các tầng lớp vô sản với tầng lớp tư sản.",
+      "tầng lớp tư sản với nhà nước phong kiến.",
+      "tầng lớp trí thức và giặc ngoại xâm."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 5: Chủ nghĩa tư bản được xác lập trên phạm vi thế giới ở thời gian nào?",
+    "options": [
+      "Sau cách mạng tư sản Anh.",
+      "Sau cách mạng tư sản Pháp.",
+      "Cuối thế kỉ XVIII.",
+      "Đầu thập kỉ 70 của thế kỉ XIX."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 6: “Lật đổ chế độ phong kiến đứng đầu là vua Sác-lơ I, thiết lập nền thống trị của giai cấp tư sản và quý tộc mới, mở đường cho sự phát triển của chủ nghĩa tư bản”. Đây là mục tiêu của cuộc cách mạng nào?",
+    "options": [
+      "Cách mạng tư sản Anh.",
+      "Cách mạng tư sản Pháp.",
+      "Cách mạng giải phóng ở Bắc Mỹ.",
+      "Cách mạng giải phóng ở Đức."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 7: Xã hội Pháp trước cách mạng gồm có những đẳng cấp nào?",
+    "options": [
+      "Tăng lữ, Quý tộc, Nông dân.",
+      "Tăng lữ, Quý tộc, Tư sản.",
+      "Tăng lữ, Quý tộc, Đẳng cấp thứ ba.",
+      "Nông dân, Tư sản và các tầng lớp khác."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 8: Cách mạng tư sản là cuộc cách mạng do giai cấp nào lãnh đạo?",
+    "options": [
+      "Nông dân.",
+      "Công nhân.",
+      "Tri thức.",
+      "Tư sản."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 9: Cuộc cách mạng tư sản có nhiệm vụ dân chủ là",
+    "options": [
+      "xóa bỏ chế độ phong kiến chuyên chế, xác nhận nền dân chủ tư sản.",
+      "xóa bỏ tình trạng phong kiến cát cứ, hình thành thị trường dân tộc thống nhất.",
+      "xóa bỏ chế độ chiếm hữu nô lệ, thiết lập nền thống trị của giai cấp tư sản.",
+      "xóa bỏ tình trạng chiếm đoạt quyền lợi, hình thành thị trường dân tộc thống nhất."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 10: Ở Anh, vào cuối thế kỉ XV - đầu thế kỉ XVI, sự xâm nhập của phương thức sản xuất tư bản chủ nghĩa vào nông nghiệp được biểu hiện rõ nét thông qua phong trào nào sau đây?",
+    "options": [
+      "“Phát triển ngoại thương”.",
+      "“Phát kiến địa lí”.",
+      "“Rào đất cướp ruộng”.",
+      "“Cách mạng Xanh”."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 11: Ở Anh, vào cuối thế kỉ XV - đầu thế kỉ XVI, sự xâm nhập của phương thức sản xuất tư bản chủ nghĩa vào nông nghiệp đã dẫn đến sự ra đời của tầng lớp nào?",
+    "options": [
+      "Quý tộc phong kiến.",
+      "Quý tộc mới.",
+      "Chủ nô.",
+      "Nông nô."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 12: Lực lượng nào sau đây thuộc đẳng cấp thứ nhất trong xã hội Pháp (cuối thế kỉ XVIII)?",
+    "options": [
+      "Giai cấp tư sản.",
+      "Nông dân.",
+      "Tăng lữ Giáo hội.",
+      "Bình dân thành thị."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 13: Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mỹ (cuối thế kỉ XVIII) bùng nổ trên cơ sở tiền đề xã hội nào sau đây?",
+    "options": [
+      "Mâu thuẫn giữa quần chúng nhân dân với các thế lực phong kiến chuyên chế.",
+      "Mâu thuẫn giữa đẳng cấp thứ ba với đẳng cấp tăng lữ giáo hội và quý tộc.",
+      "Mâu thuẫn dân tộc giữa nhân dân thuộc địa với chính quyền thực dân xâm lược.",
+      "Mâu thuẫn giai cấp giữa quý tộc phong kiến với nông dân và bình dân thành thị."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 14: Ở Pháp, nền tảng của hệ tư tưởng dân chủ tư sản chính là",
+    "options": [
+      "cải cách tôn giáo.",
+      "văn hóa Phục hưng.",
+      "thuyết Kinh tế học cổ điển.",
+      "triết học Ánh sáng."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 15: Trong các cuộc cách mạng tư sản từ giữa thế kỉ XVI đến đầu thế kỉ XX, động lực quyết định thắng lợi của cách mạng là",
+    "options": [
+      "mục tiêu của cách mạng.",
+      "kết quả cuối cùng.",
+      "quần chúng nhân dân.",
+      "phương pháp đấu tranh."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 1 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 16: Ngục Ba-xti là biểu tượng của chế độ quân chủ chuyên chế ở nước nào dưới đây?",
+    "options": [
+      "Pháp.",
+      "Anh.",
+      "Bắc Mỹ.",
+      "Đức."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 1 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 1: “Những vĩ nhân ở Pháp soi sáng đầu óc cho mọi người để chuẩn bị cho cuộc cách mạng sắp bùng nổ…” Đây là nhận định của Ph. Ăng-ghen khi nói về những nhà tư tưởng của trào lưu",
+    "options": [
+      "Triết học Ánh sáng.",
+      "Chủ nghĩa xã hội không tưởng.",
+      "Chủ nghĩa xã hội khoa học.",
+      "duy tân, cải cách."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 1 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 2: Bức tranh biếm hoạ tình cảnh người nông dân Pháp cõng trên lưng quý tộc và tăng lữ thể hiện điều gì?",
+    "options": [
+      "Sự xa hoa của giới quý tộc Pháp trước cách mạng.",
+      "Những góc khuất của chế độ quân chủ chuyên chế.",
+      "Tiền đề chính trị tiến hành cách mạng Pháp.",
+      "Tình cảnh người nông dân Pháp trước cách mạng."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 1 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 3: Bức tranh tấn công pháo đài Ngục Ba-xti mô tả về cuộc cách mạng tư sản nào?",
+    "options": [
+      "Cách mạng tư sản Anh.",
+      "Cách mạng tư sản Pháp.",
+      "Cách mạng công nghiệp Đức.",
+      "Cuộc đấu tranh thống nhất nước Đức."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 1 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 4: “Xây dựng nhà nước pháp quyền, là nhà nước dân chủ tư sản, dựa trên việc quản lí đất nước bằng pháp luật” - đó là mục tiêu cụ thể của các cuộc cách mạng tư sản trên lĩnh vực",
+    "options": [
+      "kinh tế.",
+      "chính trị.",
+      "văn hóa.",
+      "giáo dục."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 1 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 5: Khẩu hiệu nổi tiếng nào dưới đây có nguồn gốc từ cuộc cách mạng tư sản Pháp (cuối thế kỉ XVIII)?",
+    "options": [
+      "“Độc lập - Tự do - hạnh phúc”.",
+      "“Tự do - Bình đẳng - Bác ái”.",
+      "“Tự do, dân chủ, cơm áo và hòa bình”.",
+      "“Thống nhất hoàn toàn hay là chết?”."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 1 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 6: Cuộc Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mỹ (thế kỉ XVIII) đã đạt được kết quả nào sau đây?",
+    "options": [
+      "Lật đổ sự thống trị của thực dân của Anh, giành độc lập dân tộc.",
+      "Lật đổ chế độ phong kiến chuyên chế, xây dựng nền cộng hòa dân chủ.",
+      "Lật đổ chế độ quân chủ chuyên chế, thiết lập chế độ quân chủ lập hiến.",
+      "Xóa bỏ tình trạng phong kiến cát cứ, thống nhất lãnh thổ, thị trường dân tộc."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 1 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 7: Sự bùng nổ cuộc chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mỹ (cuối thế kỉ XVIII) xuất phát từ tiền đề chính trị nào sau đây?",
+    "options": [
+      "Chính sách cai trị của nhà nước quân chủ lập hiến đã xâm phạm quyền lợi của tư sản.",
+      "Sự tồn tại của nhà nước phong kiến chuyên chế gây bất mãn cho quần chúng nhân dân.",
+      "Chế độ cai trị của thực dân Anh đã gây bất bình cho nhân dân các thuộc địa ở Bắc Mỹ.",
+      "Sự tồn tại của chế độ nô lệ (ở miền Nam) đã kìm hãm sự phát triển của kinh tế Bắc Mỹ."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 1 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 8: Nhân tố nào thúc đẩy sự phát triển và thành công của cách mạng tư sản Anh thế kỉ XVII?",
+    "options": [
+      "sự ủng hộ của quần chúng nhân dân.",
+      "sự giúp đỡ của các quốc gia lân cận.",
+      "vai trò to lớn của nhà vua và tư sản.",
+      "sự lãnh đạo thống nhất của Quốc hội."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 1 - Đúng/Sai",
+    "type": "Đúng/Sai",
+    "question": "Câu 1: Đọc đoạn tư liệu: “Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mĩ đã giải phóng nhân dân các thuộc địa Anh khỏi ách thống trị thực dân, đưa đến sự thành lập nhà nước tư sản đầu tiên ở ngoài châu Âu, thúc đẩy phong trào giải phóng dân tộc ở khu vực Mĩ Latinh phát triển và có ảnh hưởng tích cực đến phong trào giành độc lập ở nhiều nơi trên thế giới vào cuối thế kỉ XVIII đầu thế kỉ XIX”.",
+    "options": [
+      "a) Thắng lợi của chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mĩ đánh dấu sự mở rộng của chủ nghĩa tư bản ở ngoài châu Âu.",
+      "b) Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mĩ là cuộc cách mạng tư sản vĩ đại và triệt để nhất trong lịch sử thời cận đại.",
+      "c) Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mĩ đã lật đổ ách thống trị của thực dân Anh, đưa đến sự thành lập nhà nước vô sản đầu tiên trên thế giới.",
+      "d) Chiến tranh giành độc lập của 13 thuộc địa Anh ở Bắc Mĩ thắng lợi đã thúc đẩy phong trào giải phóng dân tộc ở Mĩ La-tinh."
+    ],
+    "answer": "Đ-S-S-Đ"
+  },
+  {
+    "topic": "Bài 1 - Đúng/Sai",
+    "type": "Đúng/Sai",
+    "question": "Câu 2: Đọc đoạn tư liệu: “Tình hình chính trị của nước Anh trước cách mạng: “Ở Anh, nhà vua nắm mọi quyền lực, cai trị độc đoán, tự ý đánh thuế mà không cần hỏi ý kiến của Quốc hội. Vua đứng đầu Giáo hội Anh (Anh giáo), tiến hành đàn áp các tín đồ Thanh giáo (tôn giáo cải cách), lập ra các tòa án để buộc tội những người chống đối”.",
+    "options": [
+      "a) Ở nước Anh trước cách mạng tư sản, nhà vua nắm quyền lực tối cao và cai trị độc đoán.",
+      "b) Vua Anh tôn trọng quyền quyết định của Quốc hội trong việc xây dựng luật pháp.",
+      "c) Ở nước Anh trước cách mạng tư sản diễn ra cuộc đấu tranh trên lĩnh vực tư tưởng giữa Anh giáo và Thanh giáo.",
+      "d) Anh giáo là ngọn cờ tư tưởng tiến bộ của tư sản và quý tộc mới ở Anh nhằm chống lại chế độ phong kiến."
+    ],
+    "answer": "Đ-S-Đ-S"
+  },
+  {
+    "topic": "Bài 2 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 1. Cuộc cách mạng nào đã tạo ra những chuyển biến to lớn về kinh tế - xã hội, làm thay đổi căn bản bộ mặt các nước tư bản?",
+    "options": [
+      "Cách mạng tư sản.",
+      "Cách mạng công nghiệp.",
+      "Cách mạng khoa học-kỹ thuật.",
+      "Cách mạng công nghệ."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 2 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 2. Quốc gia nào sau đây khởi đầu cuộc Cách mạng công nghiệp ở thế kỉ XVIII?",
+    "options": [
+      "Pháp.",
+      "Đức.",
+      "I-ta-li-a.",
+      "Anh."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 2 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 3. Cuối thế kỉ XIX – đầu thế kỉ XX, các nước tư bản chủ nghĩa đã chuyển sang giai đoạn",
+    "options": [
+      "tự do cạnh tranh.",
+      "cải cách đất nước.",
+      "đế quốc chủ nghĩa.",
+      "chủ nghĩa phát xít."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 2 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 4. Chủ nghĩa đế quốc ra đời từ cuối thế kỉ XIX đầu thế kỉ XX là hệ quả trực tiếp của quá trình",
+    "options": [
+      "xâm lược thuộc địa.",
+      "giao lưu buôn bán.",
+      "mở rộng thị trường.",
+      "hợp tác kinh tế."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 2 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 5. Cho đến cuối thế kỉ XIX, các nước đế quốc chủ nghĩa đã thiết lập hệ thống thuộc địa rộng khắp ở",
+    "options": [
+      "châu Âu, châu Mỹ và khu vực Tây Âu.",
+      "châu Âu, châu Úc và khu vực Bắc Mỹ.",
+      "châu Á, châu Phi và khu vực Mỹ La-tinh.",
+      "châu Mỹ, Tây Âu và khu vực Đông Âu."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 2 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 6. Đầu thế kỉ XX, quốc gia nào sau đây có hệ thống thuộc địa rộng lớn nhất?",
+    "options": [
+      "Đức.",
+      "I-ta-li-a.",
+      "Nhật.",
+      "Anh."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 2 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 7. Đến thế kỉ XVIII, nhiều quốc gia ở khu vực Mỹ La-tinh đã trở thành thuộc địa của thực dân",
+    "options": [
+      "Tây Ban Nha.",
+      "Anh và Pháp.",
+      "Mỹ và Đức.",
+      "I-ta-li-a và Nhật."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 2 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 8. Đến thế kỉ XVIII, nhiều quốc gia ở khu vực Mỹ La-tinh đã trở thành thuộc địa của thực dân",
+    "options": [
+      "Bồ Đào Nha.",
+      "Anh và Pháp.",
+      "Mỹ và Đức.",
+      "I-ta-li-a và Nhật."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 2 - Đúng/Sai",
+    "type": "Đúng/Sai",
+    "question": "Câu 1: Đọc đoạn tư liệu: “Bằng tham vọng và sức mạnh quân sự vượt trội, đặc biệt là lực lượng hải quân, đến cuối thế kỉ XIX, đầu thế kỉ XX, thực dân Anh đã lần lượt xâm chiếm nhiều thuộc địa trên thế giới. Bức tranh biếm họa “Người khổng lồ Rốt-đơ” trên một tạp chí ở Anh năm 1892 miêu tả tham vọng của Xe-xin Rốt-đơ một ông trùm khai thác mỏ và chính trị gia người Anh về việc xây dựng một tuyến đường sắt và điện báo kết nối các thuộc địa của Anh ở châu Phi”.",
+    "options": [
+      "a) Đoạn tư liệu trên phản ánh quá trình giành giật thuộc địa giữa hai đế quốc Anh và Pháp ở châu Phi.",
+      "b) Khu vực châu Phi cuối thế kỉ XIX đầu thế kỉ XX là thuộc địa duy nhất của thực dân Anh.",
+      "c) Cuối thế kỉ XIX đầu thế kỉ XX, Anh là nước có hệ thống thuộc địa rộng lớn nhất thế giới.",
+      "d) Bức tranh biếm họa “Người khổng lồ Rốt-đơ” phản ánh quá trình đầu hàng của các nước châu Phi trước sự xâm lược của thực dân Anh."
+    ],
+    "answer": "S-S-Đ-S"
+  },
+  {
+    "topic": "Bài 3 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 1. Khi mới thành lập, Liên Xô gồm 4 nước Cộng hoà Xô viết là",
+    "options": [
+      "Nga, U-crai-na, Bê-lô-rút-xi-a và Lít-va.",
+      "Nga, U-crai-na, Bê-lô-rút-xi-a và Ngoại Cáp-ca-dơ.",
+      "Nga, U-crai-na, Môn-đô-va và Lát-vi-a.",
+      "Nga, U-crai-na, Tuốc-mê-nix-tan và Ác-mê-ni-a."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 3 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 2. Trong những năm 1918 - 1921, nhân dân Nga Xô viết đã tiến hành",
+    "options": [
+      "chính sách kinh tế mới do Lê-nin soạn thảo.",
+      "xây dựng cơ sở vật chất của chủ nghĩa xã hội.",
+      "cuộc chiến đấu chống thù trong, giặc ngoài.",
+      "tiến hành Chiến tranh Vệ quốc chống phát xít Đức."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 3 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 3. Sự ra đời của chính quyền Xô viết ở Nga gắn liền với sự kiện nào sau đây?",
+    "options": [
+      "Cách mạng tháng Hai ở Nga thành công (1917).",
+      "Cách mạng tháng Mười ở Nga thành công (1917).",
+      "Chính sách Cộng sản thời chiến được ban hành (1919).",
+      "Chính sách Kinh tế mới (NEP) được ban hành (1921)."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 3 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 4. Tác phẩm Mười ngày rung chuyển thế giới của nhà báo Giôn Rít đã nhắc đến cuộc cách mạng nào?",
+    "options": [
+      "Cách mạng tư sản Pháp năm 1789.",
+      "Cách mạng Tháng Mười Nga năm 1917.",
+      "Cuộc đấu tranh thống nhất Đức năm 1871.",
+      "Cách mạng Tân Hợi (Trung Quốc) năm 1911."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 3 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 5. Ngày 21 tháng 01 năm 1924 , V. I. Lê Nin vị lãnh tụ vĩ đại của giai cấp vô sản qua đời, người tiếp tục lãnh đạo công cuộc xây dựng bảo vệ đất nước Liên Xô là",
+    "options": [
+      "Xta-lin.",
+      "V.I. Putin.",
+      "Gorbachev.",
+      "Malenkov."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 3 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 6. Ngày 30 tháng 12 năm 1922, một trong bốn nước Cộng hòa ra nhập Liên bang Cộng hòa xã hội chủ nghĩa Xô viết là",
+    "options": [
+      "Bê-lô-rút-xi-a.",
+      "I-ta-li-a.",
+      "Tây Ban Nha.",
+      "Bồ Đào Nha."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 3 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 7. Ở Nga, Chính quyền Xô viết do Lê-nin đứng đầu được thành lập vào năm nào?",
+    "options": [
+      "Năm 1917.",
+      "Năm 1918.",
+      "Năm 1919.",
+      "Năm 1922."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 3 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 8. Nội dung nào sau đây là mục tiêu của việc thành lập Nhà nước Liên bang Cộng hòa xã hội chủ nghĩa Xô viết?",
+    "options": [
+      "Chống lại sự tấn công của 14 nước đế quốc.",
+      "Thực hiện hiệu quả Chính sách Kinh tế mới.",
+      "Hợp tác, giúp đỡ lẫn nhau để cùng phát triển.",
+      "Chống lại cuộc tấn công của phát xít Đức."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 3 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 9. Quốc huy của Nhà nước Liên Xô có dòng chữ nào sau đây?",
+    "options": [
+      "“Tự do - Bình đẳng - Bác ái”.",
+      "“Độc lập - Tự do - Hạnh phúc”.",
+      "“Thống nhất trong đa dạng”.",
+      "“Giai cấp vô sản thế giới đoàn kết lại”."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 3 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 10. Nội dung nào sau đây được tuyên bố tại Đại hội Xô viết toàn Nga lần thứ hai, khai mạc đêm 25-10-1917?",
+    "options": [
+      "Ban hành “Chính sách Cộng sản thời chiến”.",
+      "Phát động cuộc chiến đấu chống “thù trong giặc ngoài”.",
+      "Thông qua “Chính sách kinh tế mới” do Lê-nin soạn thảo.",
+      "Tuyên bố thành lập Chính quyền Xô viết do Lê-nin đứng đầu."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 3 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 1. Hãy xác định đâu là nhiệm vụ hàng đầu của Chính quyền Xô viết sau thắng lợi của Cách mạng tháng Mười Nga (1917).",
+    "options": [
+      "đập tan bộ máy nhà nước cũ, xây dựng nhà nước mới của những người lao động.",
+      "huy động tối đa nhân tài, vật lực để phục vụ cho cuộc chiến đấu bảo vệ Tổ quốc.",
+      "tiến hành khôi phục kinh tế, hàn gắn vết thương chiến tranh và bảo vệ Tổ quốc.",
+      "ban hành Hiến pháp mới và tiến hành chiến đấu chống “thù trong giặc ngoài”."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 3 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 2. Nội dung nào dưới đây không phải là tư tưởng chỉ đạo của Lê-nin trong việc thành lập Liên bang Cộng hoà xã hội chủ nghĩa Xô viết?",
+    "options": [
+      "Sự bình đẳng về mọi mặt giữa các dân tộc.",
+      "Quyền dân tộc tự quyết của các dân tộc.",
+      "Xây dựng một cộng đồng anh em giữa các dân tộc.",
+      "Dùng bạo lực để xây dựng nền chuyên chính vô sản."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 3 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 3. Sự kiện nào dưới đây đánh dấu mốc hoàn thành của quá trình thành lập Nhà nước Liên bang Cộng hòa xã hội chủ nghĩa Xô viết?",
+    "options": [
+      "Nước Nga Xô viết thực hiện chính sách kinh tế mới (tháng 3/1921).",
+      "Bản Hiệp ước Liên bang được thông qua (tháng 12/1922).",
+      "Tuyên ngôn thành lập Liên bang Xô viết được thông qua (tháng 12/1922).",
+      "Bản Hiến pháp đầu tiên của Liên Xô được thông qua (tháng 1/1924)."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 3 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 4. Đối với quốc tế, sự ra đời của Liên bang Cộng hoà xã hội chủ nghĩa Xô viết có ý nghĩa như thế nào?",
+    "options": [
+      "Làm thất bại ý đồ và hành động chia rẽ của các thế lực thù địch.",
+      "Chứng minh tính khoa học, đúng đắn của chủ nghĩa Mác - Lênin.",
+      "Củng cố và tăng cường vị thế của Liên Xô trên trường quốc tế.",
+      "Tạo điều kiện để các nước cộng hòa phát triển kinh tế - xã hội."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 3 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 5. Nội dung nào sau đây phản ánh đúng ý nghĩa quốc tế từ sự ra đời của Liên bang Cộng hoà xã hội chủ nghĩa Xô viết?",
+    "options": [
+      "Làm thất bại ý đồ và hành động chia rẽ của các thế lực thù địch.",
+      "Cổ vũ phong trào giải phóng dân tộc của các nước thuộc địa.",
+      "Củng cố và tăng cường vị thế của Liên Xô trên trường quốc tế.",
+      "Tạo điều kiện để các nước cộng hòa phát triển kinh tế - xã hội."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 3 - Thông hiểu",
+    "type": "Trắc nghiệm",
+    "question": "Câu 6. Nội dung nào sau đây không phản ánh đúng ý nghĩa sự ra đời của Liên bang Cộng hoà xã hội chủ nghĩa Xô viết đối với Liên Xô?",
+    "options": [
+      "Giải quyết đúng đắn vấn đề dân tộc trên đất nước Xô viết.",
+      "Cổ vũ phong trào giải phóng dân tộc ở các nước thuộc địa.",
+      "Củng cố và tăng cường vị thế của Liên Xô trên trường quốc tế.",
+      "Tạo điều kiện để các nước cộng hòa phát triển kinh tế - xã hội."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 4 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 1. Sau Chiến tranh thế giới thứ hai, chủ nghĩa xã hội mở rộng và phát triển sang các nước thuộc khu vực nào sau đây?",
+    "options": [
+      "Bắc Phi.",
+      "Nam Phi.",
+      "Tây Âu.",
+      "Đông Âu."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 4 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 2. Quốc gia nào sau đây ở châu Á chọn con đường phát triển lên chủ nghĩa xã hội?",
+    "options": [
+      "Lào.",
+      "Hàn Quốc.",
+      "Thái Lan.",
+      "Nhật Bản."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 4 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 3. Miền Bắc Việt Nam tiến lên xây dựng chủ nghĩa xã hội sau thắng lợi của",
+    "options": [
+      "cuộc kháng chiến chống thực dân Pháp.",
+      "Hiệp định Pari về Việt Nam được kí kết.",
+      "cuộc kháng chiến chống Mĩ cứu nước.",
+      "cuộc chiến tranh bảo vệ biên giới phía Bắc."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 4 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 4. Công cuộc cải cách mở cửa ở Trung Quốc (từ năm 1978) đã đạt được thành tựu nào sau đây về khoa học – công nghệ?",
+    "options": [
+      "Nâng cao chất lượng nguồn nhân lực.",
+      "Xây dựng hệ thống định vị vệ tinh Bắc Đẩu.",
+      "Thực hiện thành công xóa đói giảm nghèo.",
+      "Năm 2010 quy mô GDP vươn lên vị trí thứ 2 thế giới."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 4 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 5. Những thành tựu trong công cuộc cải cách mở cửa ở Trung Quốc (từ năm 1978) đã cho thấy",
+    "options": [
+      "Trung Quốc đứng đầu thế giới về chính trị.",
+      "chỉ cải cách chính trị mới thành công.",
+      "Trung Quốc đã vươn lên vị trí số một thế giới.",
+      "vị thế quốc tế của Trung Quốc được nâng cao."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 4 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 6. Từ 1991 đến nay, ở khu vực Mỹ La - tinh quốc gia nào vẫn kiên định con đường xây dựng chủ nghĩa xã hội?",
+    "options": [
+      "Cu-ba.",
+      "Việt Nam.",
+      "Lào.",
+      "Ấn Độ."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 4 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 7. Nội dung nào sau đây là thành tựu đạt được của các nước Đông Âu trong những năm 1945-1949?",
+    "options": [
+      "Cải thiện và nâng cao đời sống nhân dân.",
+      "Kí kết định ước Hen-xin-ki.",
+      "Tham gia vào liên minh châu Âu.",
+      "Công nghiệp hóa, hiện đại hóa đất nước."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 4 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 8. Nội dung nào sau đây là nhiệm vụ chủ yếu của các nước Đông Âu từ năm 1950 đến đầu những năm 70 của thế kỉ XX?",
+    "options": [
+      "Xây dựng chủ nghĩa xã hội.",
+      "Lật đổ chế độ quân chủ chuyên chế.",
+      "Đánh bại chủ nghĩa phát xít.",
+      "Lật đổ chế độ thực dân kiểu mới."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 4 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 9. Một trong những khó khăn của Cuba trong công cuộc xây dựng chủ nghĩa xã hội từ 1991 đến nay là",
+    "options": [
+      "lệnh cấm vận kéo dài của Mĩ và phương Tây.",
+      "sự chống phá quyết liệt của các thế lực thù địch.",
+      "mô hình kinh tế tập trung bao cấp kém hiệu quả.",
+      "mâu thuẫn sắc tộc, tôn giáo không thể điều hòa."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 4 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 10. Từ năm 1991 đến nay, nhân dân một số nước ở khu vực nào sau đây tiến hành cải cách, đổi mới, kiên định con đường xã hội chủ nghĩa?",
+    "options": [
+      "Tây Âu.",
+      "Châu Á.",
+      "Bắc Phi.",
+      "Nam Phi."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 4 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 11. Về chính trị, công cuộc cải cách mở cửa của Trung Quốc (1978) đạt được thành tựu nổi bật nào sau đây?",
+    "options": [
+      "Xây dựng được hệ thống lí luận chủ nghĩa xã hội đặc sắc Trung Quốc.",
+      "Duy trì được tốc độ tăng trưởng kinh tế cao liên tục trong nhiều năm.",
+      "Đời sống các tầng lớp nhân dân ngày càng được cải thiện và nâng cao.",
+      "Trở thành cường quốc về xuất khẩu vũ khí và trong thiết bị quân sự."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 4 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 12. Trong công cuộc cải cách mở cửa (1978), Trung Quốc đạt được thành tựu nào sau đây về khoa học - công nghệ?",
+    "options": [
+      "Kinh tế đứng thứ hai thế giới.",
+      "Xóa đói giảm nghèo.",
+      "Đã cải cách giáo dục toàn diện.",
+      "Phóng thành công tàu vũ trụ."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 4 - Vận dụng",
+    "type": "Trắc nghiệm",
+    "question": "Câu 1. Từ sự sụp đổ của chủ nghĩa xã hội ở Liên Xô và các nước Đông Âu, Việt Nam rút ra bài học gì cho công cuộc xây dựng chủ nghĩa xã hội hiện nay?",
+    "options": [
+      "Thực hiện chính sách “đóng cửa” nhằm hạn chế ảnh hưởng từ bên ngoài.",
+      "Xây dựng nền kinh tế thị trường tư bản chủ nghĩa để phát triển kinh tế.",
+      "Cải tổ, đổi mới về kinh tế - xã hội trước tiên, sau đó mới cải tổ về chính trị.",
+      "Duy trì sự lãnh đạo của Đảng Cộng sản, không chấp nhận đa nguyên chính trị."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 4 - Vận dụng",
+    "type": "Trắc nghiệm",
+    "question": "Câu 2. Những thành tựu của công cuộc đổi mới, cải cách ở các nước châu Á, khu vực Mỹ La-tinh là cơ sở để khẳng định",
+    "options": [
+      "con đường đi lên chủ nghĩa xã hội phù hợp với thực tiễn và xu thế phát triển của thời đại.",
+      "chủ nghĩa xã hội đang ngày càng phát triển và mở rộng về phạm vi không gian địa lí.",
+      "chủ nghĩa tư bản không còn giữ vị trí độc tôn là một hệ thống duy nhất trên thế giới.",
+      "chủ nghĩa xã hội đã hình thành, phát triển trở thành một hệ thống trên phạm vi thế giới."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 4 - Vận dụng",
+    "type": "Trắc nghiệm",
+    "question": "Câu 3. Bài học kinh nghiệm nào được rút ra cho Việt Nam trong công cuộc xây dựng CNXH hiện nay từ sự sụp đổ của chế độ XHCN ở Liên Xô và Đông Âu đầu thập niên 90 của thế kỉ XX?",
+    "options": [
+      "Đảm bảo sự lãnh đạo thống nhất, toàn diện của Đảng Cộng sản.",
+      "Thực hiện chính sách đối ngoại cứng rắn để hạn chế ảnh hưởng bên ngoài.",
+      "Thực hiện đổi mới toàn diện, đồng bộ từ chính trị đến xã hội.",
+      "Tập trung thực hiện cải cách triệt để về kinh tế, chính trị, văn hóa."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 4 - Vận dụng",
+    "type": "Trắc nghiệm",
+    "question": "Câu 4. Từ thành công của công cuộc cải cách - mở cửa ở Trung Quốc, có thể rút ra bài học kinh nghiệm nào cho Việt Nam trong công cuộc đổi mới đất nước hiện nay?",
+    "options": [
+      "Lấy đổi mới kinh tế làm trọng tâm, tập trung vốn cho ngành dịch vụ du lịch.",
+      "Kiên định thực hiện nguyên tắc thống nhất, trung ương, dân chủ, lấy dân làm gốc.",
+      "Lấy đổi mới chính trị làm trọng tâm và kiên định sự lãnh đạo của Đảng Cộng sản.",
+      "Thực hiện mở cửa, hội nhập quốc tế, áp dụng hiệu quả khoa học - kĩ thuật."
+    ],
+    "answer": "D"
+  },
+  {
+    "topic": "Bài 4 - Đúng/Sai",
+    "type": "Đúng/Sai",
+    "question": "Câu 1. Cho bảng thông tin về Liên Xô (tan rã năm 1991), Việt Nam (đổi mới từ năm 1986), Lào (đổi mới toàn diện từ năm 1986).",
+    "options": [
+      "a) Việt Nam và Lào là hai quốc gia ở khu vực Đông Nam Á lựa chọn con đường đi lên chủ nghĩa xã hội.",
+      "b) Sự chống phá của các thế lực thù địch ở trong nước và bên ngoài là nguyên nhân chủ quan quyết định dẫn đến sự khủng hoảng và sụp đổ của chủ nghĩa xã hội ở Đông Âu và Liên Xô.",
+      "c) Sự trau dồi về kỹ năng nghề nghiệp để nâng cao năng suất lao động đã góp phần đưa bản sắc văn hóa Việt Nam hội nhập toàn cầu.",
+      "d) Công cuộc đổi mới ở Việt Nam đã đưa nước ta bước ra khỏi tình trạng kém phát triển đời sống vật chất và tinh thần được cải thiện và không ngừng nâng cao."
+    ],
+    "answer": "Đ-S-S-Đ"
+  },
+  {
+    "topic": "Bài 4 - Đúng/Sai",
+    "type": "Đúng/Sai",
+    "question": "Câu 2. Cho bảng thông tin về Liên Xô (tan rã năm 1991), Việt Nam (đổi mới từ năm 1986), Trung Quốc (cải cách mở cửa từ tháng 12-1978).",
+    "options": [
+      "a) Trung Quốc và Việt Nam là hai quốc gia ở khu vực Đông Nam Á lựa chọn con đường đi lên chủ nghĩa xã hội.",
+      "b) Sự xóa bỏ vai trò lãnh đạo của Đảng Cộng sản là nguyên nhân khách quan quyết định dẫn đến khủng hoảng và sụp đổ mô hình chủ nghĩa xã hội ở Đông Âu và Liên Xô.",
+      "c) Sự chăm chỉ, sáng tạo, trau dồi tri thức và kỹ năng nghề nghiệp để nâng cao năng suất lao động đã góp phần phát triển nền kinh tế đất nước Việt Nam.",
+      "d) Công cuộc đổi mới ở Việt Nam đã đưa nước ta trở thành nước đang phát triển, giữ gìn và phát huy bản sắc văn hóa dân tộc."
+    ],
+    "answer": "S-S-Đ-Đ"
+  },
+  {
+    "topic": "Bài 4 - Đúng/Sai",
+    "type": "Đúng/Sai",
+    "question": "Câu 3. Đọc đoạn tư liệu: “Do duy trì quá lâu những khiếm khuyết của mô hình cũ của chủ nghĩa xã hội, chậm trễ trong cách mạng khoa học và công nghệ, nhiều nước xã hội chủ nghĩa đã lâm vào khủng hoảng trầm trọng. Ở một số nước, Đảng cộng sản và công nhân không còn nắm vai trò lãnh đạo, chế độ xã hội đã thay đổi”.",
+    "options": [
+      "a) Một trong những nguyên nhân dẫn đến sự khủng hoảng và sụp đổ của chủ nghĩa xã hội ở Liên Xô và Đông Âu là không áp dụng kịp thời những thành tựu của cách mạng khoa học và công nghệ.",
+      "b) Sự sụp đổ của chủ nghĩa xã hội ở Đông Âu và Liên Xô chỉ là sự sụp đổ của một mô hình chủ nghĩa xã hội còn tồn tại nhiều thiếu sót.",
+      "c) Để giữ vững chế độ xã hội chủ nghĩa, các nước phải tiến hành cải cách toàn diện, xóa bỏ vai trò lãnh đạo của Đảng Cộng sản.",
+      "d) Sự sụp đổ của chủ nghĩa xã hội ở Đông Âu và Liên Xô đã để lại nhiều bài học kinh nghiệm quý giá cho các nước hiện nay vẫn tiếp tục kiên định con đường xây dựng chủ nghĩa xã hội như Việt Nam, Trung Quốc, Triều Tiên."
+    ],
+    "answer": "Đ-Đ-S-Đ"
+  },
+  {
+    "topic": "Bài 4 - Đúng/Sai",
+    "type": "Đúng/Sai",
+    "question": "Câu 4. Cho đoạn tư liệu: “Có thể nói, cuộc khủng hoảng của các nước xã hội chủ nghĩa từ Liên Xô, Đông Âu tới tất cả các nước xã hội chủ nghĩa khác là khủng hoảng về mô hình xây dựng chủ nghĩa xã hội trong thực tiễn... Cái khủng hoảng nói ở đây là khủng hoảng trong nhận thức lí luận và mô hình xây dựng chủ nghĩa xã hội”.",
+    "options": [
+      "a) Các nước xã hội chủ nghĩa Liên Xô, Đông Âu đã thành công trong việc xây dựng mô hình chủ nghĩa xã hội.",
+      "b) Sự khủng hoảng của các nước xã hội chủ nghĩa là sự khủng hoảng trong việc áp dụng lý tưởng chủ nghĩa xã hội vào thực tiễn.",
+      "c) Sự sụp đổ của lý tưởng chủ nghĩa xã hội là một tất yếu khách quan, hợp với quy luật phát triển lịch sử loài người.",
+      "d) Muốn chủ nghĩa xã hội trở thành hiện thực cần có sự thay đổi trong nhận thức và phương thức xây dựng mô hình này."
+    ],
+    "answer": "S-Đ-S-Đ"
+  },
+  {
+    "topic": "Bài 5 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 1. Sự kiện nào sau đây đã mở đầu cho quá trình xâm lược và thống trị kéo dài nhiều thế kỉ của thực dân phương Tây ở khu vực Đông Nam Á?",
+    "options": [
+      "Thực dân Bồ Đào Nha tấn công xâm lược Vương quốc Ma-lắc-ca (1511).",
+      "Thực dân Anh hoàn thành việc xâm lược toàn bộ bán đảo Mã Lai (1909).",
+      "Thực dân Pháp ép triều đình nhà Nguyễn kí Hiệp ước Pa-tơ-nốt (1884).",
+      "Thực dân Tây Ban Nha hoàn thành quá trình xâm chiếm Phi-líp-pin (1571)."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 5 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 2. Từ đầu thế kỉ XVI, các nước tư bản phương Tây bắt đầu mở rộng quá trình xâm nhập vào các nước Đông Nam Á chủ yếu thông qua hoạt động nào?",
+    "options": [
+      "Khai thác mỏ quy mô lớn và xây dựng hệ thống đường sắt.",
+      "Buôn bán, truyền giáo và thiết lập các thương điểm giao thương.",
+      "Đưa quân đội viễn chinh đánh chiếm ngay toàn bộ lãnh thổ.",
+      "Kí kết các hiệp ước đồng minh quân sự với các triều đại phong kiến."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 5 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 3. Quá trình thực dân phương Tây xâm lược các nước Đông Nam Á hải đảo diễn ra trong khoảng thời gian nào?",
+    "options": [
+      "Từ đầu thế kỉ XV đến cuối thế kỉ XVIII.",
+      "Từ nửa sau thế kỉ XIX đến đầu thế kỉ XX.",
+      "Từ đầu thế kỉ XVI đến đầu thế kỉ XX.",
+      "Từ thế kỉ XVII đến nửa đầu thế kỉ XIX."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 5 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 4. Quá trình xâm lược của thực dân phương Tây đối với các nước Đông Nam Á lục địa bắt đầu và hoàn thành trong khoảng thời gian nào?",
+    "options": [
+      "Bắt đầu từ đầu thế kỉ XVI và hoàn thành vào cuối thế kỉ XVIII.",
+      "Bắt đầu từ thế kỉ XVII và hoàn thành vào giữa thế kỉ XIX.",
+      "Bắt đầu từ thế kỉ XIX và hoàn thành vào đầu thế kỉ XX.",
+      "Bắt đầu từ cuối thế kỉ XVIII và hoàn thành vào cuối thế kỉ XIX."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 5 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 5. Về chính trị, để dễ bề thống trị và làm suy yếu khối đoàn kết của nhân dân các nước Đông Nam Á, thực dân phương Tây đã thi hành chính sách nổi bật nào?",
+    "options": [
+      "Chính sách “chia để trị”, duy trì thế lực phong kiến địa phương làm công cụ.",
+      "Xóa bỏ hoàn toàn bộ máy hành chính cũ để thiết lập thể chế cộng hòa.",
+      "Trao quyền tự chủ hoàn toàn về đối ngoại cho các vương triều bản địa.",
+      "Thực hiện phổ cập giáo dục và nâng cao dân trí cho toàn thể cư dân."
+    ],
+    "answer": "A"
+  },
+  {
+    "topic": "Bài 5 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 6. Về kinh tế, mục đích bao trùm trong chính sách cai trị của chính quyền thực dân phương Tây ở các nước Đông Nam Á là gì?",
+    "options": [
+      "Phát triển đồng bộ nền công nghiệp nặng ở các nước thuộc địa.",
+      "Bóc lột, khai thác các thuộc địa để phục vụ lợi ích cho chính quốc.",
+      "Xây dựng các nước Đông Nam Á thành trung tâm tài chính của thế giới.",
+      "Hỗ trợ các nước thuộc địa phát triển kinh tế độc lập, tự chủ."
+    ],
+    "answer": "B"
+  },
+  {
+    "topic": "Bài 5 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 7. Để bảo vệ nền độc lập của đất nước trước sự bành trướng của thực dân phương Tây, từ năm 1892 vua Ra-ma V của Xiêm đã tiến hành cải cách hành chính theo mô hình nào?",
+    "options": [
+      "Mô hình quân chủ chuyên chế truyền thống của phương Đông.",
+      "Mô hình tổ chức bộ máy nhà nước của Trung Quốc thời Thanh.",
+      "Mô hình nhà nước hiện đại của các nước phương Tây.",
+      "Mô hình liên bang tự trị của các tiểu quốc khu vực."
+    ],
+    "answer": "C"
+  },
+  {
+    "topic": "Bài 5 - Nhận biết",
+    "type": "Trắc nghiệm",
+    "question": "Câu 8. Năm 1907 và năm 1909, Chính phủ Xiêm đã thực hiện biện pháp ngoại giao mềm dẻo nào nhằm bảo vệ nền độc lập của nước mình?",
+    "options": [
+      "Liên minh quân sự với Nhật Bản để tuyên chiến với thực dân Anh và Pháp.",
+      "Cắt nhượng một số vùng lãnh thổ thuộc ảnh hưởng ở Lào, Cam-pu-chia cho Pháp và ở Mã Lai cho Anh.",
+      "Đóng cửa biên giới, cắt đứt hoàn toàn quan hệ ngoại giao và thương mại với phương Tây.",
+      "Chấp nhận đặt toàn bộ lãnh thổ Xiêm dưới sự bảo hộ của thực dân Anh."
+    ],
+    "answer": "B"
+  }
+];
+
+    let currentQuestions = [];
+    let timerInterval = null;
+    let timeRemaining = 0;
+    let isSubmitted = false;
+
+    function init() {
+        updateTopicDropdown();
+        document.getElementById('totalCount').textContent = questionBank.length;
+    }
+
+    function updateTopicDropdown() {
+        const select = document.getElementById('topicSelect');
+        select.innerHTML = '<option value="ALL">Tất cả các bài (Toàn bộ ngân hàng đề)</option>';
+        const topics = [...new Set(questionBank.map(q => q.topic))];
+        topics.forEach(t => {
+            const count = questionBank.filter(q => q.topic === t).length;
+            const opt = document.createElement('option');
+            opt.value = t;
+            opt.textContent = `${t} (${count} câu)`;
+            select.appendChild(opt);
+        });
+        document.getElementById('totalCount').textContent = questionBank.length;
+    }
+
+    document.getElementById('csvFile').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const parsed = parseCSV(evt.target.result);
+            if (parsed.length > 0) {
+                questionBank = parsed;
+                updateTopicDropdown();
+                alert(`Đã nạp thành công ${parsed.length} câu hỏi từ file CSV!`);
+            } else {
+                alert('Không tìm thấy câu hỏi hợp lệ trong file CSV.');
+            }
+        };
+        reader.readAsText(file, 'UTF-8');
+    });
+
+    function parseCSV(text) {
+        const rows = [];
+        let cur = '';
+        let inQuotes = false;
+        let row = [];
+        for (let i = 0; i < text.length; i++) {
+            const ch = text[i];
+            if (inQuotes) {
+                if (ch === '"' && text[i+1] === '"') {
+                    cur += '"';
+                    i++;
+                } else if (ch === '"') {
+                    inQuotes = false;
+                } else {
+                    cur += ch;
+                }
+            } else {
+                if (ch === '"') {
+                    inQuotes = true;
+                } else if (ch === ',') {
+                    row.push(cur.trim());
+                    cur = '';
+                } else if (ch === '\n' || ch === '\r') {
+                    if (ch === '\r' && text[i+1] === '\n') i++;
+                    row.push(cur.trim());
+                    if (row.length >= 8) rows.push(row);
+                    row = [];
+                    cur = '';
+                } else {
+                    cur += ch;
+                }
+            }
+        }
+        if (cur || row.length > 0) {
+            row.push(cur.trim());
+            if (row.length >= 8) rows.push(row);
+        }
+
+        const result = [];
+        for (let i = 1; i < rows.length; i++) {
+            const r = rows[i];
+            if (!r[2]) continue;
+            result.push({
+                topic: r[0],
+                type: r[1],
+                question: r[2],
+                options: [r[3], r[4], r[5], r[6]],
+                answer: r[7].toUpperCase()
+            });
+        }
+        return result;
+    }
+
+    function adjustTime(delta) {
+        const input = document.getElementById('timeInput');
+        let val = parseInt(input.value) || 45;
+        val = Math.max(1, Math.min(180, val + delta));
+        input.value = val;
+    }
+
+    function startQuiz() {
+        const topic = document.getElementById('topicSelect').value;
+        const shuffle = document.getElementById('shuffleCheck').checked;
+        const minutes = parseInt(document.getElementById('timeInput').value) || 45;
+
+        let filtered = topic === 'ALL' ? [...questionBank] : questionBank.filter(q => q.topic === topic);
+        if (filtered.length === 0) {
+            alert('Không có câu hỏi nào trong chủ đề đã chọn!');
+            return;
+        }
+
+        if (shuffle) {
+            for (let i = filtered.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+            }
+        }
+
+        currentQuestions = filtered;
+        isSubmitted = false;
+        timeRemaining = minutes * 60;
+
+        document.getElementById('setupScreen').classList.add('hidden');
+        document.getElementById('quizScreen').classList.remove('hidden');
+        document.getElementById('resultBanner').classList.add('hidden');
+        document.getElementById('submitArea').classList.remove('hidden');
+        document.getElementById('quizTotalCount').textContent = currentQuestions.length;
+        document.getElementById('answeredCount').textContent = '0';
+
+        renderQuestions();
+        startTimer();
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questionsContainer');
+        container.innerHTML = '';
+
+        currentQuestions.forEach((q, idx) => {
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `q-card-${idx}`;
+
+            const isTF = q.type.toLowerCase().includes('đúng/sai');
+            let bodyHtml = '';
+
+            if (!isTF) {
+                const labels = ['A', 'B', 'C', 'D'];
+                bodyHtml = q.options.map((opt, oIdx) => `
+                    <label class="option-item" id="opt-${idx}-${labels[oIdx]}">
+                        <input type="radio" name="q_${idx}" value="${labels[oIdx]}" onchange="updateProgress()">
+                        <span><strong>${labels[oIdx]}.</strong> ${opt}</span>
+                    </label>
+                `).join('');
+            } else {
+                bodyHtml = q.options.map((opt, oIdx) => `
+                    <div class="tf-row" id="tf-row-${idx}-${oIdx}">
+                        <div class="tf-text">${opt}</div>
+                        <div class="tf-choices">
+                            <label>
+                                <input type="radio" name="q_${idx}_${oIdx}" value="Đ" onchange="updateProgress()"> Đúng
+                            </label>
+                            <label>
+                                <input type="radio" name="q_${idx}_${oIdx}" value="S" onchange="updateProgress()"> Sai
+                            </label>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            card.innerHTML = `
+                <div class="q-meta">
+                    <span class="q-tag">${q.topic}</span>
+                    <span>${q.type} • Câu ${idx + 1}/${currentQuestions.length}</span>
+                </div>
+                <div class="q-title">${q.question}</div>
+                <div>${bodyHtml}</div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function updateProgress() {
+        if (isSubmitted) return;
+        let done = 0;
+        currentQuestions.forEach((q, idx) => {
+            const isTF = q.type.toLowerCase().includes('đúng/sai');
+            if (!isTF) {
+                if (document.querySelector(`input[name="q_${idx}"]:checked`)) done++;
+            } else {
+                let subDone = 0;
+                for (let i = 0; i < 4; i++) {
+                    if (document.querySelector(`input[name="q_${idx}_${i}"]:checked`)) subDone++;
+                }
+                if (subDone > 0) done++;
+            }
+        });
+        document.getElementById('answeredCount').textContent = done;
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            timeRemaining--;
+            updateTimerDisplay();
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                alert('Hết thời gian làm bài! Hệ thống tự động nộp bài.');
+                submitQuiz(true);
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const mins = Math.floor(Math.max(0, timeRemaining) / 60);
+        const secs = Math.max(0, timeRemaining) % 60;
+        document.getElementById('timerDisplay').textContent =
+            `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function submitQuiz(auto = false) {
+        if (isSubmitted) return;
+        if (!auto && !confirm('Bạn có chắc chắn muốn nộp bài không?')) return;
+
+        isSubmitted = true;
+        clearInterval(timerInterval);
+
+        let totalPoints = 0;
+        let maxPoints = 0;
+        let correctQuestions = 0;
+
+        currentQuestions.forEach((q, idx) => {
+            const isTF = q.type.toLowerCase().includes('đúng/sai');
+            if (!isTF) {
+                maxPoints += 1;
+                const selected = document.querySelector(`input[name="q_${idx}"]:checked`);
+                const correctOpt = document.getElementById(`opt-${idx}-${q.answer}`);
+                if (correctOpt) correctOpt.classList.add('correct-ans');
+
+                if (selected) {
+                    if (selected.value === q.answer) {
+                        totalPoints += 1;
+                        correctQuestions++;
+                    } else {
+                        const wrongOpt = document.getElementById(`opt-${idx}-${selected.value}`);
+                        if (wrongOpt) wrongOpt.classList.add('wrong-ans');
+                    }
+                }
+            } else {
+                maxPoints += 1;
+                const ansParts = q.answer.split('-').map(s => s.trim());
+                let subCorrect = 0;
+                for (let i = 0; i < 4; i++) {
+                    const row = document.getElementById(`tf-row-${idx}-${i}`);
+                    const sel = document.querySelector(`input[name="q_${idx}_${i}"]:checked`);
+                    const expected = ansParts[i] || '';
+                    if (sel && sel.value === expected) {
+                        subCorrect++;
+                        row.classList.add('correct-ans');
+                    } else {
+                        row.classList.add('wrong-ans');
+                        const info = document.createElement('span');
+                        info.style.fontWeight = 'bold';
+                        info.style.marginLeft = '8px';
+                        info.textContent = `(Đáp án: ${expected === 'Đ' ? 'Đúng' : 'Sai'})`;
+                        row.querySelector('.tf-text').appendChild(info);
+                    }
+                }
+                if (subCorrect === 4) {
+                    totalPoints += 1;
+                    correctQuestions++;
+                } else if (subCorrect === 3) {
+                    totalPoints += 0.5;
+                } else if (subCorrect === 2) {
+                    totalPoints += 0.25;
+                } else if (subCorrect === 1) {
+                    totalPoints += 0.1;
+                }
+            }
+        });
+
+        document.querySelectorAll('#questionsContainer input[type="radio"]').forEach(el => el.disabled = true);
+
+        const finalScore = maxPoints > 0 ? ((totalPoints / maxPoints) * 10).toFixed(2) : '0.00';
+        document.getElementById('scoreDisplay').textContent = finalScore;
+        document.getElementById('detailStats').textContent =
+            `Đúng trọn vẹn ${correctQuestions} / ${currentQuestions.length} câu hỏi.`;
+        document.getElementById('resultBanner').classList.remove('hidden');
+        document.getElementById('submitArea').classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetToSetup() {
+        clearInterval(timerInterval);
+        document.getElementById('quizScreen').classList.add('hidden');
+        document.getElementById('setupScreen').classList.remove('hidden');
+    }
+
+    init();
+</script>
+</body>
+</html>
